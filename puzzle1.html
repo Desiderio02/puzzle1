@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Puzzle das Caixas</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: "Georgia", serif;
+    background: url("fundopuzzle1.jpg") center/cover no-repeat fixed;
+    color: #fff;
+  }
+
+  .overlay {
+    background: radial-gradient(circle, rgba(0,0,0,0.6), rgba(0,0,0,0.9));
+    min-height: 100vh;
+    padding: 50px;
+    text-align: center;
+  }
+
+  .bilhete {
+    background: #f3e8c8;
+    color: #111;
+    padding: 20px;
+    width: 520px;
+    margin: 0 auto 50px;
+    border: 2px solid #3a2f1d;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    transform: rotate(-1deg);
+  }
+
+.caixas {
+  display: flex;
+  justify-content: center;
+  gap: 60px;
+  perspective: 1000px;
+}
+
+
+.caixa {
+  width: 170px;
+  height: 170px;
+  cursor: pointer;
+  position: relative;
+  border-radius: 8px;
+  transform-style: preserve-3d;
+  transform: rotateX(12deg) rotateY(-15deg);
+  box-shadow:
+    0 25px 40px rgba(0,0,0,0.9);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+
+/* brilho de luz */
+.caixa::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.35);
+  transform: translateZ(-18px);
+  filter: blur(2px);
+}
+
+
+/* efeito hover */
+.caixa:hover {
+  transform: rotateX(5deg) rotateY(-5deg) translateY(-10px);
+  box-shadow:
+    0 40px 60px rgba(0,0,0,1);
+}
+
+
+/* CORES */
+.azul {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #1e4fd8,
+      #1e4fd8 10px,
+      #163a9e 10px,
+      #163a9e 20px
+    );
+}
+
+.branca {
+  background:
+    linear-gradient(#fdfdfd, #bfbfbf);
+}
+
+.preta {
+  background:
+    linear-gradient(#2a2a2a, #000);
+}
+
+
+  .abrir {
+    position: absolute;
+    bottom: -45px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 14px;
+    background: #222;
+    color: #fff;
+    border: 1px solid #fff;
+    cursor: pointer;
+  }
+
+  /* ZOOM */
+  .zoom {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    animation: fade 0.3s;
+  }
+
+  @keyframes fade {
+    from { opacity: 0 }
+    to { opacity: 1 }
+  }
+
+  .zoom-content {
+    background: #f3e8c8;
+    color: #111;
+    padding: 25px;
+    width: 520px;
+    border: 3px solid #3a2f1d;
+    box-shadow: 0 0 50px rgba(0,0,0,0.9);
+  }
+
+  .zoom-content button {
+    margin-top: 20px;
+  }
+
+  /* CONFIRMAÇÃO */
+  .confirm {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .confirm-box {
+    background: #111;
+    padding: 25px;
+    border: 2px solid #aaa;
+    box-shadow: 0 0 30px #000;
+  }
+
+  .confirm-box button {
+    margin: 10px;
+    padding: 8px 16px;
+    cursor: pointer;
+  }
+  .caixas {
+  perspective: 1200px;
+}
+
+.caixa {
+  transform-style: preserve-3d;
+  cursor: grab;
+}
+
+/* faces da caixa */
+.face {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    #7a4a22,
+    #7a4a22 10px,
+    #6a3e1c 10px,
+    #6a3e1c 20px
+  );
+  border: 2px solid #3b2412;
+}
+
+.face.front  { transform: translateZ(85px); }
+.face.back   { transform: rotateY(180deg) translateZ(85px); }
+.face.left   { transform: rotateY(-90deg) translateZ(85px); }
+.face.right  { transform: rotateY(90deg) translateZ(85px); }
+.face.bottom { transform: rotateX(-90deg) translateZ(85px); }
+.face.top    { transform: rotateX(90deg) translateZ(85px); }
+
+/* tampa */
+.tampa {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    #8a5528,
+    #8a5528 10px,
+    #73431e 10px,
+    #73431e 20px
+  );
+  transform-origin: bottom;
+  transform: rotateX(0deg) translateZ(85px);
+  transition: transform 0.8s ease;
+}
+
+.caixa.aberta .tampa {
+  transform: rotateX(-120deg) translateZ(85px);
+}
+
+</style>
+</head>
+
+<body>
+<div class="overlay">
+
+  <div class="bilhete">
+    <p><b>Bilhete</b></p>
+    <p>• Pelo menos uma caixa só tem frases verdadeiras.</p>
+    <p>• Pelo menos uma caixa só tem frases falsas.</p>
+    <p>• Apenas uma caixa tem tesouro.</p>
+  </div>
+
+  <div class="caixas">
+    <div class="caixa azul" onclick="abrirZoom('azul')">
+      <button class="abrir" onclick="confirmar(event,'azul')">Abrir</button>
+    </div>
+
+    <div class="caixa branca" onclick="abrirZoom('branca')">
+      <button class="abrir" onclick="confirmar(event,'branca')">Abrir</button>
+    </div>
+
+    <div class="caixa preta" onclick="abrirZoom('preta')">
+      <button class="abrir" onclick="confirmar(event,'preta')">Abrir</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="zoom" id="zoom">
+  <div class="zoom-content" id="zoomTexto"></div>
+</div>
+
+<div class="confirm" id="confirm">
+  <div class="confirm-box">
+    <p>Você tem certeza?</p>
+    <button onclick="abrirCaixa()">Sim</button>
+    <button onclick="fecharConfirm()">Não</button>
+  </div>
+</div>
+
+<script>
+let caixaSelecionada = "";
+
+function abrirZoom(caixa) {
+  caixaSelecionada = caixa;
+  const z = document.getElementById("zoom");
+  const t = document.getElementById("zoomTexto");
+
+  if (caixa === "azul") {
+    t.innerHTML = `
+    <p><b>Caixa Azul</b></p>
+    <p>• Só uma das frases desta caixa é verdadeira.</p>
+    <p>• O tesouro está numa caixa que tem frase verdadeira.</p>
+    <p>• O tesouro está numa caixa com duas frases.</p>
+    <button onclick="fecharZoom()">Fechar</button>`;
+  }
+
+  if (caixa === "branca") {
+    t.innerHTML = `
+    <p><b>Caixa Branca</b></p>
+    <p>• O tesouro está numa caixa que tem frase falsa.</p>
+    <p>• O tesouro está numa caixa ao lado desta.</p>
+    <button onclick="fecharZoom()">Fechar</button>`;
+  }
+
+  if (caixa === "preta") {
+    t.innerHTML = `
+    <p><b>Caixa Preta</b></p>
+    <p>• Só uma das frases desta caixa é falsa.</p>
+    <p>• O tesouro está numa caixa que tem três frases.</p>
+    <p>• Existe o mesmo número de frases verdadeiras e falsas entre todas as caixas.</p>
+    <button onclick="fecharZoom()">Fechar</button>`;
+  }
+
+  z.style.display = "flex";
+}
+
+function fecharZoom() {
+  document.getElementById("zoom").style.display = "none";
+}
+
+function confirmar(e, caixa) {
+  e.stopPropagation();
+  caixaSelecionada = caixa;
+  document.getElementById("confirm").style.display = "flex";
+}
+
+function fecharConfirm() {
+  document.getElementById("confirm").style.display = "none";
+}
+
+function abrirCaixa() {
+  alert("A caixa foi aberta.");
+  fecharConfirm();
+}
+</script>
+
+</body>
+</html>
